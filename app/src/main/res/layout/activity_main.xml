@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0A0C"
+    android:padding="16dp">
+
+    <!-- Top Connection Panel -->
+    <LinearLayout
+        android:id="@+id/connectionBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <EditText
+            android:id="@+id/etServerIp"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/remotexy_bg_input"
+            android:hint="IP Address (e.g. 192.168.29.97)"
+            android:inputType="text"
+            android:paddingHorizontal="12dp"
+            android:textColor="#00E5FF"
+            android:textColorHint="#404B52"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnConnectWifi"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="#00E5FF"
+            android:text="CONNECT"
+            android:textColor="#0A0A0C"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="STATUS: DISCONNECTED"
+        android:textColor="#FF5252"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/connectionBar"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar" />
+
+    <!-- Self-Centering Throttle Toggle Button -->
+    <ToggleButton
+        android:id="@+id/btnThrottleCentering"
+        android:layout_width="110dp"
+        android:layout_height="32dp"
+        android:background="@drawable/remotexy_bg_input"
+        android:textOff="THR: UNSPRING"
+        android:textOn="THR: CENTER"
+        android:textColor="#00E5FF"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar"
+        app:layout_constraintVertical_bias="0.15" />
+
+    <!-- Left Gimbal (Shifted slightly inward) -->
+    <RelativeLayout
+        android:id="@+id/leftStickContainer"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginStart="48dp"
+        android:background="@drawable/remotexy_joystick_basin"
+        android:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar">
+
+        <ImageView
+            android:id="@+id/thumbLeft"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/remotexy_joystick_thumb" />
+    </RelativeLayout>
+
+    <!-- Right Gimbal (Shifted slightly inward) -->
+    <RelativeLayout
+        android:id="@+id/rightStickContainer"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginEnd="48dp"
+        android:background="@drawable/remotexy_joystick_basin"
+        android:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar">
+
+        <ImageView
+            android:id="@+id/thumbRight"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/remotexy_joystick_thumb" />
+    </RelativeLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

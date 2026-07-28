@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer Basin Boundary Ring -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#12161A" />
+            <stroke android:width="1.5dp" android:color="#00E5FF" />
+        </shape>
+    </item>
+    <!-- Internal crosshairs layout representation -->
+    <item android:top="108dp" android:bottom="108dp">
+        <shape android:shape="rectangle"><solid android:color="#2200E5FF" /></shape>
+    </item>
+    <item android:left="108dp" android:right="108dp">
+        <shape android:shape="rectangle"><solid android:color="#2200E5FF" /></shape>
+    </item>
+</layer-list>
