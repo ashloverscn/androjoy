@@ -71,6 +71,21 @@
         app:layout_constraintTop_toBottomOf="@+id/connectionBar"
         app:layout_constraintVertical_bias="0.15" />
 
+    <!-- Bluetooth Connection Menu Button -->
+    <Button
+        android:id="@+id/btnBluetoothMenu"
+        android:layout_width="120dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#00E5FF"
+        android:text="BT DEVICES"
+        android:textColor="#0A0A0C"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnThrottleCentering" />
+
     <!-- Left Gimbal (Shifted slightly inward) -->
     <RelativeLayout
         android:id="@+id/leftStickContainer"
