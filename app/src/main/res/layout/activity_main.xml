@@ -1,165 +1,129 @@
-import socket
-import threading
-import pyvjoy
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0A0C"
+    android:padding="16dp">
 
-# Configuration Constants
-TCP_PORT = 5000
+    <!-- Top Connection Panel -->
+    <LinearLayout
+        android:id="@+id/connectionBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-# Windows Bluetooth RFCOMM Constants
-AF_BTH = 32
-BTPROTO_RFCOMM = 3
+        <EditText
+            android:id="@+id/etServerIp"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/remotexy_bg_input"
+            android:hint="IP Address (e.g. 192.168.29.97)"
+            android:inputType="text"
+            android:paddingHorizontal="12dp"
+            android:textColor="#00E5FF"
+            android:textColorHint="#404B52"
+            android:textSize="13sp" />
 
-# Shared vJoy instance and threading lock for safety
-vjoy_device = None
-vjoy_lock = threading.Lock()
+        <Button
+            android:id="@+id/btnConnectWifi"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="#00E5FF"
+            android:text="CONNECT"
+            android:textColor="#0A0A0C"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="STATUS: DISCONNECTED"
+        android:textColor="#FF5252"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/connectionBar"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar" />
 
-def get_local_ip():
-  """Helper to find the active local private network IP."""
-  s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-  try:
-    s.connect(("10.255.255.255", 1))
-    local_ip = s.getsockname()[0]
-  except Exception:
-    local_ip = "127.0.0.1"
-  finally:
-    s.close()
-  return local_ip
+    <!-- Self-Centering Throttle Toggle Button -->
+    <ToggleButton
+        android:id="@+id/btnThrottleCentering"
+        android:layout_width="110dp"
+        android:layout_height="32dp"
+        android:background="@drawable/remotexy_bg_input"
+        android:textOff="THR: UNSPRING"
+        android:textOn="THR: CENTER"
+        android:textColor="#00E5FF"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar"
+        app:layout_constraintVertical_bias="0.15" />
 
+    <!-- Bluetooth Connection Menu Button -->
+    <Button
+        android:id="@+id/btnBluetoothMenu"
+        android:layout_width="120dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#00E5FF"
+        android:text="BT DEVICES"
+        android:textColor="#0A0A0C"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnThrottleCentering" />
 
-def process_packet(data_str, client_type):
-  """Parses incoming AETR string lines and updates vJoy."""
-  global vjoy_device
-  lines = data_str.strip().split("\n")
-  for line in lines:
-    parts = line.strip().split(",")
-    if len(parts) == 4:
-      try:
-        aileron = int(parts[0])
-        elevator = int(parts[1])
-        throttle = int(parts[2])
-        rudder = int(parts[3])
+    <!-- Left Gimbal (Shifted slightly inward) -->
+    <RelativeLayout
+        android:id="@+id/leftStickContainer"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginStart="48dp"
+        android:background="@drawable/remotexy_joystick_basin"
+        android:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar">
 
-        print(
-            f"[{client_type}] Aileron: {aileron:5d} | Elevator: {elevator:5d} |"
-            f" Throttle: {throttle:5d} | Rudder: {rudder:5d}",
-            end="\r",
-        )
+        <ImageView
+            android:id="@+id/thumbLeft"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/remotexy_joystick_thumb" />
+    </RelativeLayout>
 
-        with vjoy_lock:
-          vjoy_device.set_axis(pyvjoy.HID_USAGE_X, aileron)
-          vjoy_device.set_axis(pyvjoy.HID_USAGE_Y, elevator)
-          vjoy_device.set_axis(pyvjoy.HID_USAGE_Z, throttle)
-          vjoy_device.set_axis(pyvjoy.HID_USAGE_RZ, rudder)
-      except ValueError:
-        continue
+    <!-- Right Gimbal (Shifted slightly inward) -->
+    <RelativeLayout
+        android:id="@+id/rightStickContainer"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginEnd="48dp"
+        android:background="@drawable/remotexy_joystick_basin"
+        android:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/connectionBar">
 
+        <ImageView
+            android:id="@+id/thumbRight"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/remotexy_joystick_thumb" />
+    </RelativeLayout>
 
-def handle_client(conn, addr, client_type):
-  """Handles data streams from any connected client (TCP or Bluetooth)."""
-  print(f"\n[+] Connected successfully to [{client_type}] client: {addr}")
-  buffer = ""
-
-  try:
-    while True:
-      data = conn.recv(1024)
-      if not data:
-        print(f"\n[-] [{client_type}] Connection closed by remote client: {addr}")
-        break
-
-      buffer += data.decode("utf-8", errors="ignore")
-      if "\n" in buffer:
-        process_packet(buffer, client_type)
-        buffer = ""  # Clear buffer after processing
-  except Exception as e:
-    print(f"\n[-] [{client_type}] Error with client {addr}: {e}")
-  finally:
-    try:
-      conn.close()
-    except:
-      pass
-    print(f"\n[*] [{client_type}] Client {addr} disconnected. Listening...")
-
-
-def tcp_server_thread():
-  """Runs the Wi-Fi TCP server loop in a background thread."""
-  server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-  server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-
-  try:
-    server_socket.bind(("0.0.0.0", TCP_PORT))
-    server_socket.listen(5)
-    while True:
-      conn, addr = server_socket.accept()
-      threading.Thread(
-          target=handle_client, args=(conn, addr, "TCP"), daemon=True
-      ).start()
-  except Exception as e:
-    print(f"[-] TCP Server error: {e}")
-  finally:
-    server_socket.close()
-
-
-def bluetooth_server_thread():
-  """Runs the Bluetooth RFCOMM server loop using the Windows AF_BTH protocol."""
-  server_sock = socket.socket(AF_BTH, socket.SOCK_STREAM, BTPROTO_RFCOMM)
-  bt_port = 1
-
-  try:
-    server_sock.bind(("00:00:00:00:00:00", bt_port))
-  except OSError:
-    try:
-      # Fallback to dynamic port allocation if port 1 is occupied/restricted
-      server_sock.bind(("00:00:00:00:00:00", 0))
-      bt_port = server_sock.getsockname()[1]
-    except Exception as ex:
-      print(f"[-] Bluetooth critical bind error: {ex}")
-      return
-
-  server_sock.listen(5)
-  print(
-      f"[*] Bluetooth RFCOMM Server active & listening on channel {bt_port}..."
-  )
-
-  try:
-    while True:
-      client_sock, client_info = server_sock.accept()
-      threading.Thread(
-          target=handle_client, args=(client_sock, client_info, "BT"), daemon=True
-      ).start()
-  except Exception as e:
-    print(f"[-] Bluetooth Server error: {e}")
-  finally:
-    server_sock.close()
-
-
-def start_receiver():
-  global vjoy_device
-  try:
-    vjoy_device = pyvjoy.VJoyDevice(1)
-    print("vJoy Device 1 connected successfully.")
-  except Exception as e:
-    print(f"Failed to connect to vJoy. Is it installed? Error: {e}")
-    exit(1)
-
-  host_ip = get_local_ip()
-
-  print("=" * 60)
-  print(f"[*] Simultaneous Dual Receiver Active (TCP & Bluetooth)")
-  print(f"[*] Local IP Address   : {host_ip}")
-  print(f"[*] TCP Port           : {TCP_PORT}")
-  print("=" * 60)
-
-  # Start TCP and Bluetooth listeners on independent threads
-  threading.Thread(target=tcp_server_thread, daemon=True).start()
-  threading.Thread(target=bluetooth_server_thread, daemon=True).start()
-
-  try:
-    while True:
-      threading.Event().wait(1)
-  except KeyboardInterrupt:
-    print("\n[!] Dual Receiver stopped manually by user.")
-
-
-if __name__ == "__main__":
-  start_receiver()
+</androidx.constraintlayout.widget.ConstraintLayout>
