@@ -225,7 +225,8 @@ class MainActivity : ComponentActivity() {
                     thumbRight.translationY = y
 
                     aileron = mapRange(x, -maxRadius, maxRadius, 0f, 32767f).toInt()
-                    elevator = mapRange(-y, -maxRadius, maxRadius, 0f, 32767f).toInt()
+                    // Pitch axis reversed from -y to y below:
+                    elevator = mapRange(y, -maxRadius, maxRadius, 0f, 32767f).toInt()
 
                     sendJoystickData()
                 }
