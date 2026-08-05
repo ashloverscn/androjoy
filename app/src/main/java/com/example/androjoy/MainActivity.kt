@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
     private var shouldReconnect = false
     private var targetIp = ""
     private var targetPort = 0
-    private var targetBtMac = "" // Only stored locally when selected from BT menu
+    private var targetBtMac = ""
 
     // AETR Axis values (Range: 0 to 32767 for vJoy)
     private var throttle = 0
@@ -71,18 +71,18 @@ class MainActivity : ComponentActivity() {
         thumbRight = findViewById(R.id.thumbRight)
 
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-        loadPreferences() // Only loads TCP IP preferences
+        loadPreferences()
 
         btnThrottleCentering.setOnCheckedChangeListener { _, isChecked ->
             saveThrottleSpringState(isChecked)
         }
 
-        // Handle BT Devices Button: Open list, pick device, clear TCP targets, and connect directly to Bluetooth
+        // BT Menu Click: Full disconnect check before attempting Bluetooth connection
         btnBluetoothMenu.setOnClickListener {
             showPairedDevicesDialog()
         }
 
-        // Connect Button: Handles TCP based on input box, dropping any active Bluetooth connection first
+        // Connect Button Click: Full disconnect check before attempting TCP connection
         btnConnectWifi.setOnClickListener {
             if (isConnected) {
                 shouldReconnect = false
@@ -95,16 +95,14 @@ class MainActivity : ComponentActivity() {
                     targetPort = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
 
                     if (targetIp.isNotEmpty() && targetPort > 0) {
-                        saveLastIp(input) // Save only TCP IP
+                        saveLastIp(input)
+
+                        // Fully execute disconnect functionality first
+                        shouldReconnect = false
+                        performFullCleanup()
+
+                        targetBtMac = "" // Clear BT target so it falls back to TCP exclusively
                         shouldReconnect = true
-
-                        // Drop Bluetooth if it was active and fallback to TCP
-                        if (btSocket != null) {
-                            try { btSocket?.close() } catch (e: Exception) { e.printStackTrace() }
-                            btSocket = null
-                        }
-                        targetBtMac = ""
-
                         startTcpConnectionLoop(targetIp, targetPort)
                     } else {
                         tvStatus.text = "STATUS: INVALID PORT NUMBER"
@@ -149,13 +147,11 @@ class MainActivity : ComponentActivity() {
             .setTitle("Select Bluetooth Device")
             .setItems(items) { _, which ->
                 val selectedDevice = deviceList[which]
-                targetBtMac = selectedDevice.address // Store locally, DO NOT display in etServerIp
+                targetBtMac = selectedDevice.address
 
-                // Disconnect any active TCP connection and fall back to Bluetooth
-                if (tcpSocket != null) {
-                    try { tcpSocket?.close() } catch (e: Exception) { e.printStackTrace() }
-                    tcpSocket = null
-                }
+                // Fully execute disconnect functionality first
+                shouldReconnect = false
+                performFullCleanup()
 
                 shouldReconnect = true
                 startBluetoothConnectionLoop(targetBtMac)
@@ -177,10 +173,25 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedIp = prefs.getString(KEY_LAST_IP, "")
         if (!savedIp.isNullOrEmpty()) {
-            etServerIp.setText(savedIp) // Only TCP IP configs are loaded/saved here
+            etServerIp.setText(savedIp)
         }
         val isSpringCentered = prefs.getBoolean(KEY_THROTTLE_SPRING, false)
         btnThrottleCentering.isChecked = isSpringCentered
+    }
+
+    private fun performFullCleanup() {
+        try { tcpSocket?.close() } catch (e: Exception) { e.printStackTrace() }
+        try { btSocket?.close() } catch (e: Exception) { e.printStackTrace() }
+        tcpSocket = null
+        btSocket = null
+        outputWriter = null
+        isConnected = false
+
+        runOnUiThread {
+            tvStatus.text = "STATUS: DISCONNECTED"
+            tvStatus.setTextColor(android.graphics.Color.RED)
+            btnConnectWifi.text = "CONNECT"
+        }
     }
 
     private fun startTcpConnectionLoop(ip: String, port: Int) {
@@ -191,6 +202,8 @@ class MainActivity : ComponentActivity() {
                         tvStatus.text = "STATUS: CONNECTING (TCP)..."
                         tvStatus.setTextColor(android.graphics.Color.YELLOW)
                     }
+
+                    try { tcpSocket?.close() } catch (e: Exception) { }
 
                     tcpSocket = Socket(ip, port)
                     outputWriter = PrintWriter(tcpSocket!!.getOutputStream(), true)
@@ -204,6 +217,7 @@ class MainActivity : ComponentActivity() {
                     break
                 } catch (e: Exception) {
                     isConnected = false
+                    if (!shouldReconnect) break
                     runOnUiThread {
                         tvStatus.text = "STATUS: TCP RETRYING..."
                         tvStatus.setTextColor(android.graphics.Color.RED)
@@ -230,6 +244,8 @@ class MainActivity : ComponentActivity() {
                         tvStatus.setTextColor(android.graphics.Color.YELLOW)
                     }
 
+                    try { btSocket?.close() } catch (e: Exception) { }
+
                     val device: BluetoothDevice = bluetoothAdapter!!.getRemoteDevice(macAddress)
                     btSocket = device.createRfcommSocketToServiceRecord(SPP_UUID)
                     bluetoothAdapter!!.cancelDiscovery()
@@ -246,6 +262,7 @@ class MainActivity : ComponentActivity() {
                     break
                 } catch (e: Exception) {
                     isConnected = false
+                    if (!shouldReconnect) break
                     try { btSocket?.close() } catch (ex: Exception) { }
                     runOnUiThread {
                         tvStatus.text = "STATUS: BT RETRYING..."
@@ -260,18 +277,7 @@ class MainActivity : ComponentActivity() {
 
     private fun disconnectFromServer() {
         shouldReconnect = false
-        try { tcpSocket?.close() } catch (e: Exception) { e.printStackTrace() }
-        try { btSocket?.close() } catch (e: Exception) { e.printStackTrace() }
-        tcpSocket = null
-        btSocket = null
-        outputWriter = null
-        isConnected = false
-
-        runOnUiThread {
-            tvStatus.text = "STATUS: DISCONNECTED"
-            tvStatus.setTextColor(android.graphics.Color.RED)
-            btnConnectWifi.text = "CONNECT"
-        }
+        performFullCleanup()
     }
 
     private fun setupLeftStick() {
